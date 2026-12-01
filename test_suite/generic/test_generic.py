@@ -710,6 +710,7 @@ class TestsGeneric:
         Check that the number of GPGs is correct in the default rpmdb.
 
         On OCI, Oracle Cloud Agent imports two Oracle Linux keys at first boot.
+        On RHEL 8 OCI, expect 3 keys in the default rpmdb.
         On RHEL 9.7+ OCI, Red Hat keys are in the pqrpm db (test_pqrpm_gpg_keys),
         so this test expects only those 2 OCA keys in the default rpmdb.
         On RHEL 10 OCI, Red Hat keys are in the default rpmdb (expect 5).
@@ -734,6 +735,9 @@ class TestsGeneric:
                 # Red Hat keys are in the pqrpm db (test_pqrpm_gpg_keys);
                 # default rpmdb has the 2 Oracle Cloud Agent keys
                 num_of_gpg_keys = 2
+            elif is_oci and host.system_info.distribution == 'rhel' and \
+                    version.parse('8.0') <= release < version.parse('9.0'):
+                num_of_gpg_keys = 3
             elif has_pqrpm:
                 # Non-OCI: all keys moved to pqrpm db
                 num_of_gpg_keys = 0
