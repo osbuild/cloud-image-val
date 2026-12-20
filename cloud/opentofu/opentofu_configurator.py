@@ -1,5 +1,6 @@
 import os
 import json
+import re
 from pprint import pprint
 
 from cloud.opentofu.oci_config_builder import OCIConfigBuilder
@@ -101,9 +102,18 @@ class OpenTofuConfigurator:
                 return instance['username']
         raise Exception(f'ERROR: No OCI instance matching tf resource name "{tf_resource_name}" was found')
 
-    def get_image_type(self):
+    def get_image_type(self, image_name=None):
         """
         Return the image_type from the top-level resource config.
-        Defaults to '1p' (first-party) if not specified.
+        If it is not declared, fall back to the image name: brew builds name every
+        third-party image "rhel-<cloud>-3p-...", so a "3p" token in the name means 3p.
+        Defaults to '1p' (first-party).
         """
-        return self.resources_dict.get('image_type', '1p')
+        declared_image_type = self.resources_dict.get('image_type')
+        if declared_image_type:
+            return declared_image_type
+
+        if image_name and re.search(r'(^|[^a-z0-9])3p([^a-z0-9]|$)', str(image_name).lower()):
+            return '3p'
+
+        return '1p'
