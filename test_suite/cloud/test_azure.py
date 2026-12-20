@@ -391,28 +391,33 @@ class TestsAzure:
                 'It should be valid for at least 10 weeks from now.'
 
     @pytest.mark.run_on(['rhel'])
-    def test_redhat_cloud_client_packages_config(self, host, instance_data_azure_web):
+    def test_redhat_cloud_client_packages_config(self, host, instance_data, instance_data_azure_web):
         """
-        If offer/vm_name contains 'byos', then:
-        1. redhat-cloud-client-configuration must be installed
-        2. redhat-cloud-client-configuration-cdn must NOT be installed
-        CLOUDX-1533
+        1p images get their content from RHUI and must NOT have
+        redhat-cloud-client-configuration-cdn installed: that package drops the
+        /var/lib/rhui/disable-rhui marker, which makes the next RHUI client
+        upgrade disable every RHUI repository.
+        BYOS images must additionally have the generic rhccc package installed.
+        CLOUDX-1533, RHELDST-49963
         """
-        # Get offer from Azure metadata with fallback to VM name
-        source_value, source_type = get_offer_or_vm_name(instance_data_azure_web)
-
-        # Check if it's a BYOS image (case-insensitive)
-        if not source_value or 'byos' not in source_value.lower():
-            pytest.skip(f"Test skipped: {source_type} '{source_value}' does not contain 'byos'.")
+        if instance_data.get('image_type', '1p') == '3p':
+            pytest.skip('Not applicable to third-party (3p) images.')
 
         pkg_rhccc_generic = 'redhat-cloud-client-configuration'
         pkg_rhccc_cdn = 'redhat-cloud-client-configuration-cdn'
 
-        assert host.package(pkg_rhccc_generic).is_installed, \
-            f"BYOS system must have '{pkg_rhccc_generic}' installed."
-
         assert not host.package(pkg_rhccc_cdn).is_installed, \
-            f"BYOS system must NOT have '{pkg_rhccc_cdn}' installed."
+            f"1p image must NOT have '{pkg_rhccc_cdn}' installed: it disables the RHUI " \
+            'repositories on the next RHUI client upgrade (RHELDST-49963).'
+
+        # Get offer from Azure metadata with fallback to VM name
+        source_value, source_type = get_offer_or_vm_name(instance_data_azure_web)
+
+        # The generic rhccc package is only required on BYOS images (case-insensitive)
+        if source_value and 'byos' in source_value.lower():
+            assert host.package(pkg_rhccc_generic).is_installed, \
+                f"BYOS system ({source_type} '{source_value}') must have " \
+                f"'{pkg_rhccc_generic}' installed."
 
     @pytest.mark.run_on(['rhel'])
     def test_boot_efi_size_on_cvm(self, host):

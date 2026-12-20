@@ -153,7 +153,7 @@ class OpenTofuController:
                 'ami': ami_name,
                 'image': ami_name,
                 'username': username,
-                'image_type': self.tf_configurator.get_image_type(),
+                'image_type': self.tf_configurator.get_image_type(ami_name),
             }
 
             self._set_instance_default_address(instance_data)
@@ -187,7 +187,7 @@ class OpenTofuController:
                 'location': res['values']['location'],
                 'image': image,
                 'username': res['values']['admin_username'],
-                'image_type': self.tf_configurator.get_image_type(),
+                'image_type': self.tf_configurator.get_image_type(image),
             }
 
             self._set_instance_default_address(instance_data)
@@ -216,7 +216,7 @@ class OpenTofuController:
                 'zone': resource['values']['zone'],
                 'image': resource['values']['metadata']['image'],
                 'username': resource['values']['metadata']['username'],
-                'image_type': self.tf_configurator.get_image_type(),
+                'image_type': self.tf_configurator.get_image_type(resource['values']['metadata']['image']),
             }
 
         return instances_info
