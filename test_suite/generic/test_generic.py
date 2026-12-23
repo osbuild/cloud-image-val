@@ -784,7 +784,9 @@ class TestsGeneric:
         Verify yum/dnf product-id and subscription-manager plugins are enabled for RHEL 8.4+.
         This test only applies to third-party (3p) images.
         """
-        expect_config = "enabled=1"
+        # contains() takes a regex: the plugin files are written both as
+        # "enabled=1" and as "enabled = 1", and both mean the plugin is on.
+        expect_config = r'enabled\s*=\s*1'
 
         with host.sudo():
             assert host.file('/etc/yum/pluginconf.d/product-id.conf').contains(expect_config), \
@@ -1226,9 +1228,16 @@ class TestsSubscriptionManager:
         if instance_data['cloud'] == 'oci':
             pytest.skip('Subscription manager auto-registration not applicable to OCI')
 
+        # 1p images get their content from RHUI, so subscription-manager must not
+        # manage the repo files. 3p images register with RHSM and use the CDN, so it must.
+        if instance_data.get('image_type', '1p') == '3p':
+            expected_manage_repos = 'manage_repos = 1'
+        else:
+            expected_manage_repos = 'manage_repos = 0'
+
         expected_config = [
             'auto_registration = 1',
-            'manage_repos = 0'
+            expected_manage_repos
         ]
 
         file_to_check = '/etc/rhsm/rhsm.conf'
