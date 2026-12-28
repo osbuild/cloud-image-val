@@ -4,9 +4,7 @@
 ##################################
 .rhel_runners: &rhel_runners
   RUNNER:
-    - aws/rhel-9.8-ga-x86_64
     - aws/rhel-9.9-ga-x86_64
-    - aws/rhel-10.2-ga-x86_64
     - aws/rhel-10.3-ga-x86_64
     - aws/centos-stream-9-x86_64
     - aws/centos-stream-10-x86_64
@@ -14,9 +12,7 @@
 
 .rhel_runners_aarch64: &rhel_runners_aarch64
   RUNNER:
-    - aws/rhel-9.8-ga-aarch64
     - aws/rhel-9.9-ga-aarch64
-    - aws/rhel-10.2-ga-aarch64
     - aws/rhel-10.3-ga-aarch64
     - aws/centos-stream-9-aarch64
     - aws/centos-stream-10-aarch64
